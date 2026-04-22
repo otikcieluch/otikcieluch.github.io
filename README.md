@@ -6,13 +6,13 @@ Self-taught systems engineer from Czech Republic. 4+ years building Linux server
 
 ## Stack
 - **OS**: Arch Linux (daily driver) · Debian (servers)
-- **AI**: Ollama · Tesla P40 · AMD ROCm
-- **Infra**: CasaOS · Crafty Controller · Tailscale
+- **AI**: Ollama · Tesla P100
+- **Infra**: CasaOS · Crafty Controller · Proxmox
 - **Code**: Python · Bash
 
 ## Projects
-- AI inference homelab with Tesla P40 24GB
-- Dual-CPU home server running Debian + CasaOS
+- AI inference homelab with Tesla P100
+- Dual-CPU home server running Debian
 - Published Minecraft mod with 600+ downloads
 - Python CLI calculator
 

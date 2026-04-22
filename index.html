@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>otikcieluch — Systems & Infrastructure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --border: #1e1e1e;
+      --green: #39ff14;
+      --green-dim: #1a7a09;
+      --amber: #ffb700;
+      --text: #c8c8c8;
+      --text-dim: #555;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Noise texture */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 99;
+      opacity: 0.4;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+    }
+
+    header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--sans);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--green);
+      letter-spacing: -0.02em;
+    }
+
+    .logo span { color: var(--text-dim); }
+
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      margin-left: 2rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--green); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 8rem 0 6rem;
+      position: relative;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--green);
+      border: 1px solid var(--green-dim);
+      padding: 0.3rem 0.8rem;
+      margin-bottom: 2rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .hero h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.5rem, 8vw, 5.5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 2rem;
+      animation: slideUp 0.6s ease forwards;
+    }
+
+    .hero h1 .accent { color: var(--green); }
+
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+      animation: slideUp 0.7s ease forwards;
+    }
+
+    .hero-sub span { color: var(--amber); }
+
+    .terminal-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      animation: slideUp 0.8s ease forwards;
+    }
+
+    .terminal-line::before {
+      content: '>';
+      color: var(--green);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1em;
+      background: var(--green);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+
+    /* ── STATS BAR ── */
+    .stats {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 0;
+      margin-bottom: 6rem;
+    }
+
+    .stats .container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 1rem;
+      border-right: 1px solid var(--border);
+      animation: fadeIn 1s ease forwards;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: var(--sans);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--green);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 0.3rem;
+      display: block;
+    }
+
+    /* ── SECTION ── */
+    section {
+      margin-bottom: 6rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-tag {
+      font-size: 0.7rem;
+      color: var(--green);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── PROJECTS ── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .project-card {
+      background: var(--bg);
+      padding: 2rem;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .project-card:hover { background: var(--bg2); }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    .project-id {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      margin-bottom: 1rem;
+    }
+
+    .project-name {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+
+    .project-desc {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .tag.green {
+      border-color: var(--green-dim);
+      color: var(--green);
+    }
+
+    /* ── STACK ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .stack-item {
+      background: var(--bg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: background 0.2s;
+    }
+
+    .stack-item:hover { background: var(--bg2); }
+
+    .stack-name {
+      font-family: var(--sans);
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .stack-detail {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .stack-bar {
+      height: 2px;
+      background: var(--border);
+      margin-top: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stack-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: var(--green);
+      animation: growBar 1.5s ease forwards;
+    }
+
+    /* ── HARDWARE ── */
+    .hardware-list {
+      border: 1px solid var(--border);
+    }
+
+    .hw-item {
+      display: grid;
+      grid-template-columns: 2fr 3fr 1fr;
+      align-items: center;
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+      gap: 1rem;
+    }
+
+    .hw-item:last-child { border-bottom: none; }
+    .hw-item:hover { background: var(--bg2); }
+
+    .hw-name {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+    }
+
+    .hw-spec {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .hw-status {
+      font-size: 0.65rem;
+      color: var(--green);
+      text-align: right;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      margin-top: 4rem;
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--green); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes growBar {
+      from { width: 0; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .stats .container { grid-template-columns: repeat(2, 1fr); }
+      .projects-grid { grid-template-columns: 1fr; }
+      .stack-grid { grid-template-columns: repeat(2, 1fr); }
+      .hw-item { grid-template-columns: 1fr 1fr; }
+      .hw-spec { display: none; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">otik<span>/</span>cieluch</div>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#stack">Stack</a>
+      <a href="#hardware">Hardware</a>
+      <a href="https://github.com/otikcieluch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-tag">// systems & infrastructure</div>
+      <h1>Building<br/>from the<br/><span class="accent">ground up.</span></h1>
+      <p class="hero-sub">
+        Self-taught systems engineer from <span>Czech Republic</span>. 
+        4+ years running homelabs, Linux servers, and AI infrastructure. 
+        Hardware first, always.
+      </p>
+      <div class="terminal-line">
+        arch linux · debian · proxmox · ollama · tesla p40<span class="cursor"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="stats">
+    <div class="container">
+      <div class="stat">
+        <span class="stat-number">4+</span>
+        <span class="stat-label">Years Linux</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">600+</span>
+        <span class="stat-label">Mod Downloads</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">24GB</span>
+        <span class="stat-label">GPU VRAM</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">9th</span>
+        <span class="stat-label">Pangea CZ</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="section-header">
+        <span class="section-tag">// projects</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="projects-grid">
+        <div class="project-card">
+          <div class="project-id">PROJECT_001</div>
+          <div class="project-name">AI Inference Homelab</div>
+          <p class="project-desc">
+            Enterprise-grade local AI infrastructure running Ollama on a Tesla P40 GPU. 
+            Supports 70B+ parameter models locally with 24GB VRAM. Built from repurposed hardware.
+          </p>
+          <div class="project-tags">
+            <span class="tag green">Active</span>
+            <span class="tag">Ollama</span>
+            <span class="tag">Linux</span>
+            <span class="tag">Tesla P40</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-id">PROJECT_002</div>
+          <div class="project-name">Home Server Infrastructure</div>
+          <p class="project-desc">
+            Dual-CPU server running Debian with CasaOS. Hosts multiple services 
+            including Minecraft server via Crafty Controller and various self-hosted applications.
+          </p>
+          <div class="project-tags">
+            <span class="tag green">Active</span>
+            <span class="tag">Debian</span>
+            <span class="tag">CasaOS</span>
+            <span class="tag">Docker</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-id">PROJECT_003</div>
+          <div class="project-name">Minecraft Mod</div>
+          <p class="project-desc">
+            Published Minecraft modification built with MCreator. 
+            Reached 600+ downloads with an active user base. 
+            First published software project.
+          </p>
+          <div class="project-tags">
+            <span class="tag green">Published</span>
+            <span class="tag">Java</span>
+            <span class="tag">MCreator</span>
+            <span class="tag">600+ DL</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-id">PROJECT_004</div>
+          <div class="project-name">Python Calculator</div>
+          <p class="project-desc">
+            Command-line calculator built in Python. First programming project — 
+            covering functions, user input handling, logic, and basic error handling.
+          </p>
+          <div class="project-tags">
+            <span class="tag green">Complete</span>
+            <span class="tag">Python</span>
+            <span class="tag">CLI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section id="stack">
+      <div class="section-header">
+        <span class="section-tag">// stack</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-item">
+          <span class="stack-name">Arch Linux</span>
+          <span class="stack-detail">Daily driver — 4 years</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-name">Debian</span>
+          <span class="stack-detail">Server OS of choice</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-name">KDE Plasma</span>
+          <span class="stack-detail">Wayland · AMD ROCm</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-name">Python</span>
+          <span class="stack-detail">Scripting & automation</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:60%"></div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-name">Ollama</span>
+          <span class="stack-detail">Local AI inference</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-name">Networking</span>
+          <span class="stack-detail">VPN · DNS · Tunneling</span>
+          <div class="stack-bar"><div class="stack-bar-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARDWARE -->
+    <section id="hardware">
+      <div class="section-header">
+        <span class="section-tag">// hardware</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="hardware-list">
+        <div class="hw-item">
+          <span class="hw-name">Main Workstation</span>
+          <span class="hw-spec">Arch Linux · KDE Plasma · Wayland · RX 6600XT 8GB</span>
+          <span class="hw-status">● Online</span>
+        </div>
+        <div class="hw-item">
+          <span class="hw-name">Home Server</span>
+          <span class="hw-spec">Dual CPU · Debian · CasaOS · Repurposed enterprise hardware</span>
+          <span class="hw-status">● Online</span>
+        </div>
+        <div class="hw-item">
+          <span class="hw-name">Tesla P40 GPU</span>
+          <span class="hw-spec">24GB VRAM · AI inference · Compute workloads</span>
+          <span class="hw-status">● Standby</span>
+        </div>
+        <div class="hw-item">
+          <span class="hw-name">Upcoming Server</span>
+          <span class="hw-spec">Proxmox · AI models · Minecraft · Full homelab stack</span>
+          <span class="hw-status">○ Building</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-left">otikcieluch · Czech Republic · Systems Engineer</div>
+    <div class="footer-links">
+      <a href="https://github.com/otikcieluch">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
